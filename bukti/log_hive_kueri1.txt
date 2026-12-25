@@ -1,0 +1,30 @@
+2026-11-12T04:43:28.210235867Z Query ID = root_20261112044327_b7527e1f-f5aa-4389-86d1-a88a00a8e1cd
+2026-11-12T04:43:28.210433533Z Total jobs = 2
+2026-11-12T04:43:28.210910662Z Launching Job 1 out of 2
+2026-11-12T04:43:28.216313961Z Number of reduce tasks not specified. Estimated from input data size: 1
+2026-11-12T04:43:28.216328336Z In order to change the average load for a reducer (in bytes):
+2026-11-12T04:43:28.216331412Z   set hive.exec.reducers.bytes.per.reducer=<number>
+2026-11-12T04:43:28.216501375Z In order to limit the maximum number of reducers:
+2026-11-12T04:43:28.216521567Z   set hive.exec.reducers.max=<number>
+2026-11-12T04:43:28.216793155Z In order to set a constant number of reducers:
+2026-11-12T04:43:28.216808466Z   set mapreduce.job.reduces=<number>
+2026-11-12T04:43:28.550759860Z Job running in-process (local Hadoop)
+2026-11-12T04:43:29.557395146Z 2026-11-12 04:43:29,556 Stage-1 map = 0%,  reduce = 0%
+2026-11-12T04:43:33.563911988Z 2026-11-12 04:43:33,563 Stage-1 map = 100%,  reduce = 100%
+2026-11-12T04:43:33.565815883Z Ended Job = job_local539223076_0005
+2026-11-12T04:43:33.568832730Z Launching Job 2 out of 2
+2026-11-12T04:43:33.568855481Z Number of reduce tasks determined at compile time: 1
+2026-11-12T04:43:33.568860432Z In order to change the average load for a reducer (in bytes):
+2026-11-12T04:43:33.568864497Z   set hive.exec.reducers.bytes.per.reducer=<number>
+2026-11-12T04:43:33.568867298Z In order to limit the maximum number of reducers:
+2026-11-12T04:43:33.568870176Z   set hive.exec.reducers.max=<number>
+2026-11-12T04:43:33.568874091Z In order to set a constant number of reducers:
+2026-11-12T04:43:33.568876814Z   set mapreduce.job.reduces=<number>
+2026-11-12T04:43:33.845645005Z Job running in-process (local Hadoop)
+2026-11-12T04:43:34.855021059Z 2026-11-12 04:43:34,853 Stage-2 map = 100%,  reduce = 100%
+2026-11-12T04:43:34.857492311Z Ended Job = job_local645321497_0006
+2026-11-12T04:43:34.859068283Z MapReduce Jobs Launched: 
+2026-11-12T04:43:34.859097692Z Stage-Stage-1:  HDFS Read: 1263646536 HDFS Write: 77063604 SUCCESS
+2026-11-12T04:43:34.859110812Z Stage-Stage-2:  HDFS Read: 1263646536 HDFS Write: 77063604 SUCCESS
+2026-11-12T04:43:34.859114145Z Total MapReduce CPU Time Spent: 0 msec
+2026-11-12T04:43:34.859118317Z OK

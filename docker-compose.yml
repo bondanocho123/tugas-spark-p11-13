@@ -1,0 +1,12 @@
+services:
+  spark:
+    build: .
+    image: tugas-spark:4.3.0
+    container_name: spark-tugas
+    hostname: ${IDENTITAS:?isi IDENTITAS di berkas .env}   # muncul di prompt, untuk tangkapan layar
+    entrypoint: ["sleep", "infinity"]
+    init: true
+    ports:
+      - "4040:4040"      # Spark UI
+    volumes:
+      - ./:/kerja

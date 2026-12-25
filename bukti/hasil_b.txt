@@ -1,0 +1,168 @@
+
+======================================================================
+CSV: explain(True)
+======================================================================
+== Parsed Logical Plan ==
+'Project [unresolvedstarwithcolumns(beda, 'round('`-`('siang, 'malam), 3), None)]
++- Aggregate [lokasi#2, id_sensor#1], [lokasi#2, id_sensor#1, round(max(CASE WHEN (periode#15 = siang) THEN (rs#16 - rl#26) END), 3) AS siang#45, round(max(CASE WHEN (periode#15 = malam) THEN (rs#16 - rl#26) END), 3) AS malam#46]
+   +- Project [lokasi#2, periode#15, id_sensor#1, rs#16, rl#26]
+      +- Join Inner, ((lokasi#2 = lokasi#38) AND (periode#15 = periode#43))
+         :- Aggregate [lokasi#2, id_sensor#1, periode#15], [lokasi#2, id_sensor#1, periode#15, avg(suhu#3) AS rs#16]
+         :  +- Project [waktu#0, id_sensor#1, lokasi#2, suhu#3, kelembapan#4, cahaya#5, kelembapan_tanah#6, CASE WHEN ((hour(waktu#0, Some(UTC)) >= 6) AND (hour(waktu#0, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#15]
+         :     +- Filter (isnotnull(suhu#3) AND (suhu#3 > cast(-900 as double)))
+         :        +- Relation [waktu#0,id_sensor#1,lokasi#2,suhu#3,kelembapan#4,cahaya#5,kelembapan_tanah#6] csv
+         +- ResolvedHint (strategy=broadcast)
+            +- Aggregate [lokasi#38, periode#43], [lokasi#38, periode#43, avg(suhu#39) AS rl#26]
+               +- Project [waktu#36, id_sensor#37, lokasi#38, suhu#39, kelembapan#40, cahaya#41, kelembapan_tanah#42, CASE WHEN ((hour(waktu#36, Some(UTC)) >= 6) AND (hour(waktu#36, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#43]
+                  +- Filter (isnotnull(suhu#39) AND (suhu#39 > cast(-900 as double)))
+                     +- Relation [waktu#36,id_sensor#37,lokasi#38,suhu#39,kelembapan#40,cahaya#41,kelembapan_tanah#42] csv
+
+== Analyzed Logical Plan ==
+lokasi: string, id_sensor: string, siang: double, malam: double, beda: double
+Project [lokasi#2, id_sensor#1, siang#45, malam#46, round((siang#45 - malam#46), 3) AS beda#54]
++- Aggregate [lokasi#2, id_sensor#1], [lokasi#2, id_sensor#1, round(max(CASE WHEN (periode#15 = siang) THEN (rs#16 - rl#26) END), 3) AS siang#45, round(max(CASE WHEN (periode#15 = malam) THEN (rs#16 - rl#26) END), 3) AS malam#46]
+   +- Project [lokasi#2, periode#15, id_sensor#1, rs#16, rl#26]
+      +- Join Inner, ((lokasi#2 = lokasi#38) AND (periode#15 = periode#43))
+         :- Aggregate [lokasi#2, id_sensor#1, periode#15], [lokasi#2, id_sensor#1, periode#15, avg(suhu#3) AS rs#16]
+         :  +- Project [waktu#0, id_sensor#1, lokasi#2, suhu#3, kelembapan#4, cahaya#5, kelembapan_tanah#6, CASE WHEN ((hour(waktu#0, Some(UTC)) >= 6) AND (hour(waktu#0, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#15]
+         :     +- Filter (isnotnull(suhu#3) AND (suhu#3 > cast(-900 as double)))
+         :        +- Relation [waktu#0,id_sensor#1,lokasi#2,suhu#3,kelembapan#4,cahaya#5,kelembapan_tanah#6] csv
+         +- ResolvedHint (strategy=broadcast)
+            +- Aggregate [lokasi#38, periode#43], [lokasi#38, periode#43, avg(suhu#39) AS rl#26]
+               +- Project [waktu#36, id_sensor#37, lokasi#38, suhu#39, kelembapan#40, cahaya#41, kelembapan_tanah#42, CASE WHEN ((hour(waktu#36, Some(UTC)) >= 6) AND (hour(waktu#36, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#43]
+                  +- Filter (isnotnull(suhu#39) AND (suhu#39 > cast(-900 as double)))
+                     +- Relation [waktu#36,id_sensor#37,lokasi#38,suhu#39,kelembapan#40,cahaya#41,kelembapan_tanah#42] csv
+
+== Optimized Logical Plan ==
+Project [lokasi#2, id_sensor#1, siang#45, malam#46, round((siang#45 - malam#46), 3) AS beda#54]
++- Aggregate [lokasi#2, id_sensor#1], [lokasi#2, id_sensor#1, round(max(CASE WHEN (periode#15 = siang) THEN (rs#16 - rl#26) END), 3) AS siang#45, round(max(CASE WHEN (periode#15 = malam) THEN (rs#16 - rl#26) END), 3) AS malam#46]
+   +- Project [lokasi#2, periode#15, id_sensor#1, rs#16, rl#26]
+      +- Join Inner, ((lokasi#2 = lokasi#38) AND (periode#15 = periode#43)), rightHint=(strategy=broadcast)
+         :- Aggregate [lokasi#2, id_sensor#1, periode#15], [lokasi#2, id_sensor#1, periode#15, avg(suhu#3) AS rs#16]
+         :  +- Project [id_sensor#1, lokasi#2, suhu#3, CASE WHEN ((hour(waktu#0, Some(UTC)) >= 6) AND (hour(waktu#0, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#15]
+         :     +- Filter ((isnotnull(suhu#3) AND (suhu#3 > -900.0)) AND isnotnull(lokasi#2))
+         :        +- Relation [waktu#0,id_sensor#1,lokasi#2,suhu#3,kelembapan#4,cahaya#5,kelembapan_tanah#6] csv
+         +- Aggregate [lokasi#38, periode#43], [lokasi#38, periode#43, avg(suhu#39) AS rl#26]
+            +- Project [lokasi#38, suhu#39, CASE WHEN ((hour(waktu#36, Some(UTC)) >= 6) AND (hour(waktu#36, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#43]
+               +- Filter ((isnotnull(suhu#39) AND (suhu#39 > -900.0)) AND isnotnull(lokasi#38))
+                  +- Relation [waktu#36,id_sensor#37,lokasi#38,suhu#39,kelembapan#40,cahaya#41,kelembapan_tanah#42] csv
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [lokasi#2, id_sensor#1, siang#45, malam#46, round((siang#45 - malam#46), 3) AS beda#54]
+   +- HashAggregate(keys=[lokasi#2, id_sensor#1], functions=[max(CASE WHEN (periode#15 = siang) THEN (rs#16 - rl#26) END), max(CASE WHEN (periode#15 = malam) THEN (rs#16 - rl#26) END)], output=[lokasi#2, id_sensor#1, siang#45, malam#46])
+      +- Exchange hashpartitioning(lokasi#2, id_sensor#1, 8), ENSURE_REQUIREMENTS, [plan_id=59]
+         +- HashAggregate(keys=[lokasi#2, id_sensor#1], functions=[partial_max(CASE WHEN (periode#15 = siang) THEN (rs#16 - rl#26) END), partial_max(CASE WHEN (periode#15 = malam) THEN (rs#16 - rl#26) END)], output=[lokasi#2, id_sensor#1, max#57, max#58])
+            +- Project [lokasi#2, periode#15, id_sensor#1, rs#16, rl#26]
+               +- BroadcastHashJoin [lokasi#2, periode#15], [lokasi#38, periode#43], Inner, BuildRight, false, false
+                  :- HashAggregate(keys=[lokasi#2, id_sensor#1, periode#15], functions=[avg(suhu#3)], output=[lokasi#2, id_sensor#1, periode#15, rs#16])
+                  :  +- Exchange hashpartitioning(lokasi#2, id_sensor#1, periode#15, 8), ENSURE_REQUIREMENTS, [plan_id=49]
+                  :     +- HashAggregate(keys=[lokasi#2, id_sensor#1, periode#15], functions=[partial_avg(suhu#3)], output=[lokasi#2, id_sensor#1, periode#15, sum#61, count#62L])
+                  :        +- Project [id_sensor#1, lokasi#2, suhu#3, CASE WHEN ((hour(waktu#0, Some(UTC)) >= 6) AND (hour(waktu#0, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#15]
+                  :           +- Filter ((isnotnull(suhu#3) AND (suhu#3 > -900.0)) AND isnotnull(lokasi#2))
+                  :              +- FileScan csv [waktu#0,id_sensor#1,lokasi#2,suhu#3] Batched: false, DataFilters: [isnotnull(suhu#3), (suhu#3 > -900.0), isnotnull(lokasi#2)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/kerja/data/sensor.csv], PartitionFilters: [], PushedFilters: [IsNotNull(suhu), GreaterThan(suhu,-900.0), IsNotNull(lokasi)], ReadSchema: struct<waktu:timestamp,id_sensor:string,lokasi:string,suhu:double>
+                  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true], input[1, string, false]),false), [plan_id=54]
+                     +- HashAggregate(keys=[lokasi#38, periode#43], functions=[avg(suhu#39)], output=[lokasi#38, periode#43, rl#26])
+                        +- Exchange hashpartitioning(lokasi#38, periode#43, 8), ENSURE_REQUIREMENTS, [plan_id=51]
+                           +- HashAggregate(keys=[lokasi#38, periode#43], functions=[partial_avg(suhu#39)], output=[lokasi#38, periode#43, sum#65, count#66L])
+                              +- Project [lokasi#38, suhu#39, CASE WHEN ((hour(waktu#36, Some(UTC)) >= 6) AND (hour(waktu#36, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#43]
+                                 +- Filter ((isnotnull(suhu#39) AND (suhu#39 > -900.0)) AND isnotnull(lokasi#38))
+                                    +- FileScan csv [waktu#36,lokasi#38,suhu#39] Batched: false, DataFilters: [isnotnull(suhu#39), (suhu#39 > -900.0), isnotnull(lokasi#38)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/kerja/data/sensor.csv], PartitionFilters: [], PushedFilters: [IsNotNull(suhu), GreaterThan(suhu,-900.0), IsNotNull(lokasi)], ReadSchema: struct<waktu:timestamp,lokasi:string,suhu:double>
+
+
+======================================================================
+CSV: stage yang benar-benar dijalankan
+======================================================================
+stage 1: 4 task, input 210,914,469 byte, shuffle baca 0, shuffle tulis 3,009
+stage 2: 4 task, input 210,914,469 byte, shuffle baca 0, shuffle tulis 23,311
+stage 4: 1 task, input 0 byte, shuffle baca 3,009, shuffle tulis 0
+stage 6: 1 task, input 0 byte, shuffle baca 23,311, shuffle tulis 4,086
+stage 9: 1 task, input 0 byte, shuffle baca 4,086, shuffle tulis 0
+
+======================================================================
+Parquet: explain(True)
+======================================================================
+== Parsed Logical Plan ==
+'Project [unresolvedstarwithcolumns(beda, 'round('`-`('siang, 'malam), 3), None)]
++- Aggregate [lokasi#9, id_sensor#8], [lokasi#9, id_sensor#8, round(max(CASE WHEN (periode#99 = siang) THEN (rs#100 - rl#110) END), 3) AS siang#129, round(max(CASE WHEN (periode#99 = malam) THEN (rs#100 - rl#110) END), 3) AS malam#130]
+   +- Project [lokasi#9, periode#99, id_sensor#8, rs#100, rl#110]
+      +- Join Inner, ((lokasi#9 = lokasi#122) AND (periode#99 = periode#127))
+         :- Aggregate [lokasi#9, id_sensor#8, periode#99], [lokasi#9, id_sensor#8, periode#99, avg(suhu#10) AS rs#100]
+         :  +- Project [waktu#7, id_sensor#8, lokasi#9, suhu#10, kelembapan#11, cahaya#12, kelembapan_tanah#13, CASE WHEN ((hour(waktu#7, Some(UTC)) >= 6) AND (hour(waktu#7, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#99]
+         :     +- Filter (isnotnull(suhu#10) AND (suhu#10 > cast(-900 as double)))
+         :        +- Relation [waktu#7,id_sensor#8,lokasi#9,suhu#10,kelembapan#11,cahaya#12,kelembapan_tanah#13] parquet
+         +- ResolvedHint (strategy=broadcast)
+            +- Aggregate [lokasi#122, periode#127], [lokasi#122, periode#127, avg(suhu#123) AS rl#110]
+               +- Project [waktu#120, id_sensor#121, lokasi#122, suhu#123, kelembapan#124, cahaya#125, kelembapan_tanah#126, CASE WHEN ((hour(waktu#120, Some(UTC)) >= 6) AND (hour(waktu#120, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#127]
+                  +- Filter (isnotnull(suhu#123) AND (suhu#123 > cast(-900 as double)))
+                     +- Relation [waktu#120,id_sensor#121,lokasi#122,suhu#123,kelembapan#124,cahaya#125,kelembapan_tanah#126] parquet
+
+== Analyzed Logical Plan ==
+lokasi: string, id_sensor: string, siang: double, malam: double, beda: double
+Project [lokasi#9, id_sensor#8, siang#129, malam#130, round((siang#129 - malam#130), 3) AS beda#138]
++- Aggregate [lokasi#9, id_sensor#8], [lokasi#9, id_sensor#8, round(max(CASE WHEN (periode#99 = siang) THEN (rs#100 - rl#110) END), 3) AS siang#129, round(max(CASE WHEN (periode#99 = malam) THEN (rs#100 - rl#110) END), 3) AS malam#130]
+   +- Project [lokasi#9, periode#99, id_sensor#8, rs#100, rl#110]
+      +- Join Inner, ((lokasi#9 = lokasi#122) AND (periode#99 = periode#127))
+         :- Aggregate [lokasi#9, id_sensor#8, periode#99], [lokasi#9, id_sensor#8, periode#99, avg(suhu#10) AS rs#100]
+         :  +- Project [waktu#7, id_sensor#8, lokasi#9, suhu#10, kelembapan#11, cahaya#12, kelembapan_tanah#13, CASE WHEN ((hour(waktu#7, Some(UTC)) >= 6) AND (hour(waktu#7, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#99]
+         :     +- Filter (isnotnull(suhu#10) AND (suhu#10 > cast(-900 as double)))
+         :        +- Relation [waktu#7,id_sensor#8,lokasi#9,suhu#10,kelembapan#11,cahaya#12,kelembapan_tanah#13] parquet
+         +- ResolvedHint (strategy=broadcast)
+            +- Aggregate [lokasi#122, periode#127], [lokasi#122, periode#127, avg(suhu#123) AS rl#110]
+               +- Project [waktu#120, id_sensor#121, lokasi#122, suhu#123, kelembapan#124, cahaya#125, kelembapan_tanah#126, CASE WHEN ((hour(waktu#120, Some(UTC)) >= 6) AND (hour(waktu#120, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#127]
+                  +- Filter (isnotnull(suhu#123) AND (suhu#123 > cast(-900 as double)))
+                     +- Relation [waktu#120,id_sensor#121,lokasi#122,suhu#123,kelembapan#124,cahaya#125,kelembapan_tanah#126] parquet
+
+== Optimized Logical Plan ==
+Project [lokasi#9, id_sensor#8, siang#129, malam#130, round((siang#129 - malam#130), 3) AS beda#138]
++- Aggregate [lokasi#9, id_sensor#8], [lokasi#9, id_sensor#8, round(max(CASE WHEN (periode#99 = siang) THEN (rs#100 - rl#110) END), 3) AS siang#129, round(max(CASE WHEN (periode#99 = malam) THEN (rs#100 - rl#110) END), 3) AS malam#130]
+   +- Project [lokasi#9, periode#99, id_sensor#8, rs#100, rl#110]
+      +- Join Inner, ((lokasi#9 = lokasi#122) AND (periode#99 = periode#127)), rightHint=(strategy=broadcast)
+         :- Aggregate [lokasi#9, id_sensor#8, periode#99], [lokasi#9, id_sensor#8, periode#99, avg(suhu#10) AS rs#100]
+         :  +- Project [id_sensor#8, lokasi#9, suhu#10, CASE WHEN ((hour(waktu#7, Some(UTC)) >= 6) AND (hour(waktu#7, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#99]
+         :     +- Filter ((isnotnull(suhu#10) AND (suhu#10 > -900.0)) AND isnotnull(lokasi#9))
+         :        +- Relation [waktu#7,id_sensor#8,lokasi#9,suhu#10,kelembapan#11,cahaya#12,kelembapan_tanah#13] parquet
+         +- Aggregate [lokasi#122, periode#127], [lokasi#122, periode#127, avg(suhu#123) AS rl#110]
+            +- Project [lokasi#122, suhu#123, CASE WHEN ((hour(waktu#120, Some(UTC)) >= 6) AND (hour(waktu#120, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#127]
+               +- Filter ((isnotnull(suhu#123) AND (suhu#123 > -900.0)) AND isnotnull(lokasi#122))
+                  +- Relation [waktu#120,id_sensor#121,lokasi#122,suhu#123,kelembapan#124,cahaya#125,kelembapan_tanah#126] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [lokasi#9, id_sensor#8, siang#129, malam#130, round((siang#129 - malam#130), 3) AS beda#138]
+   +- HashAggregate(keys=[lokasi#9, id_sensor#8], functions=[max(CASE WHEN (periode#99 = siang) THEN (rs#100 - rl#110) END), max(CASE WHEN (periode#99 = malam) THEN (rs#100 - rl#110) END)], output=[lokasi#9, id_sensor#8, siang#129, malam#130])
+      +- Exchange hashpartitioning(lokasi#9, id_sensor#8, 8), ENSURE_REQUIREMENTS, [plan_id=361]
+         +- HashAggregate(keys=[lokasi#9, id_sensor#8], functions=[partial_max(CASE WHEN (periode#99 = siang) THEN (rs#100 - rl#110) END), partial_max(CASE WHEN (periode#99 = malam) THEN (rs#100 - rl#110) END)], output=[lokasi#9, id_sensor#8, max#141, max#142])
+            +- Project [lokasi#9, periode#99, id_sensor#8, rs#100, rl#110]
+               +- BroadcastHashJoin [lokasi#9, periode#99], [lokasi#122, periode#127], Inner, BuildRight, false, false
+                  :- HashAggregate(keys=[lokasi#9, id_sensor#8, periode#99], functions=[avg(suhu#10)], output=[lokasi#9, id_sensor#8, periode#99, rs#100])
+                  :  +- Exchange hashpartitioning(lokasi#9, id_sensor#8, periode#99, 8), ENSURE_REQUIREMENTS, [plan_id=351]
+                  :     +- HashAggregate(keys=[lokasi#9, id_sensor#8, periode#99], functions=[partial_avg(suhu#10)], output=[lokasi#9, id_sensor#8, periode#99, sum#145, count#146L])
+                  :        +- Project [id_sensor#8, lokasi#9, suhu#10, CASE WHEN ((hour(waktu#7, Some(UTC)) >= 6) AND (hour(waktu#7, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#99]
+                  :           +- Filter ((isnotnull(suhu#10) AND (suhu#10 > -900.0)) AND isnotnull(lokasi#9))
+                  :              +- FileScan parquet [waktu#7,id_sensor#8,lokasi#9,suhu#10] Batched: true, DataFilters: [isnotnull(suhu#10), (suhu#10 > -900.0), isnotnull(lokasi#9)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/kerja/data/sensor_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(suhu), GreaterThan(suhu,-900.0), IsNotNull(lokasi)], ReadSchema: struct<waktu:timestamp,id_sensor:string,lokasi:string,suhu:double>
+                  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true], input[1, string, false]),false), [plan_id=356]
+                     +- HashAggregate(keys=[lokasi#122, periode#127], functions=[avg(suhu#123)], output=[lokasi#122, periode#127, rl#110])
+                        +- Exchange hashpartitioning(lokasi#122, periode#127, 8), ENSURE_REQUIREMENTS, [plan_id=353]
+                           +- HashAggregate(keys=[lokasi#122, periode#127], functions=[partial_avg(suhu#123)], output=[lokasi#122, periode#127, sum#149, count#150L])
+                              +- Project [lokasi#122, suhu#123, CASE WHEN ((hour(waktu#120, Some(UTC)) >= 6) AND (hour(waktu#120, Some(UTC)) <= 17)) THEN siang ELSE malam END AS periode#127]
+                                 +- Filter ((isnotnull(suhu#123) AND (suhu#123 > -900.0)) AND isnotnull(lokasi#122))
+                                    +- FileScan parquet [waktu#120,lokasi#122,suhu#123] Batched: true, DataFilters: [isnotnull(suhu#123), (suhu#123 > -900.0), isnotnull(lokasi#122)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/kerja/data/sensor_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(suhu), GreaterThan(suhu,-900.0), IsNotNull(lokasi)], ReadSchema: struct<waktu:timestamp,lokasi:string,suhu:double>
+
+
+======================================================================
+Parquet: stage yang benar-benar dijalankan
+======================================================================
+stage 10: 4 task, input 6,629,290 byte, shuffle baca 0, shuffle tulis 23,311
+stage 11: 4 task, input 6,432,682 byte, shuffle baca 0, shuffle tulis 3,009
+stage 13: 1 task, input 0 byte, shuffle baca 3,009, shuffle tulis 0
+stage 15: 1 task, input 0 byte, shuffle baca 23,311, shuffle tulis 4,086
+stage 18: 1 task, input 0 byte, shuffle baca 4,086, shuffle tulis 0
+
+======================================================================
+Perbandingan
+======================================================================
+CSV      5 stage    421,828,938 byte dibaca
+Parquet  5 stage     13,061,972 byte dibaca
+Parquet membaca 32.3 kali lebih sedikit
+Hasil dari CSV dan Parquet identik: True
